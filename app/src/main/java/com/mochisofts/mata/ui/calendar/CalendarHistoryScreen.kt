@@ -130,7 +130,8 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
+import androidx.compose.ui.res.pluralStringResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -406,7 +407,7 @@ internal fun MonthControls(
             Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
             Text(
                 state.displayedMonth.format(
-                    DateTimeFormatter.ofPattern(stringResource(R.string.year_month_pattern)),
+                    DateTimeFormatter.ofPattern(stringResource(R.string.year_month_pattern), mataDisplayLocale()),
                 ),
                 modifier = Modifier.padding(start = 8.dp),
             )
@@ -508,7 +509,7 @@ private fun CalendarDayCell(
             date.format(
                 DateTimeFormatter.ofPattern(
                     stringResource(R.string.date_pattern_full),
-                    Locale.JAPANESE,
+                    mataDisplayLocale(),
                 ),
             ),
         )
@@ -725,7 +726,7 @@ internal fun DaySummaryHeader(
                     day.date.format(
                         DateTimeFormatter.ofPattern(
                             stringResource(R.string.date_pattern_full),
-                            Locale.JAPANESE,
+                            mataDisplayLocale(),
                         ),
                     ),
                     modifier = Modifier.weight(1f),
@@ -973,8 +974,9 @@ internal fun HistoryDialogItem.detailModalData(): TodoDetailModalData {
         TodoDetailField(
             label = stringResource(R.string.calendar_history_recurrence),
             value = if (snapshot.recurrenceRule.type.isCompletionBased) {
-                stringResource(
-                    R.string.todo_recurrence_after_completion_days_format,
+                pluralStringResource(
+                    R.plurals.recurrence_completion_days,
+                    snapshot.recurrenceRule.intervalDays ?: 1,
                     snapshot.recurrenceRule.intervalDays ?: 1,
                 )
             } else recurrenceLabel(snapshot.recurrenceRule.type),
@@ -1317,9 +1319,9 @@ private fun weekdayShortLabel(day: DayOfWeek): String = stringResource(
 @Composable
 private fun formatEpochMillis(value: Long): String = Instant.ofEpochMilli(value)
     .atZone(ZoneId.systemDefault())
-    .format(DateTimeFormatter.ofPattern(stringResource(R.string.date_time_pattern), Locale.JAPANESE))
+    .format(DateTimeFormatter.ofPattern(stringResource(R.string.date_time_pattern), mataDisplayLocale()))
 
 @Composable
 private fun LocalDate.toShortDate(): String = format(
-    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_plain), Locale.JAPANESE),
+    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_plain), mataDisplayLocale()),
 )

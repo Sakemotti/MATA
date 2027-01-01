@@ -66,6 +66,7 @@ import com.mochisofts.mata.domain.model.IncompleteTodoSource
 import com.mochisofts.mata.ui.ads.MataBannerAd
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
@@ -251,4 +252,6 @@ private fun IncompleteHistory(group: IncompleteTodoGroup, viewModel: IncompleteT
 }
 
 @Composable
-private fun plainDate(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_plain)))
+private fun plainDate(date: LocalDate): String = date.format(
+    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_plain), mataDisplayLocale()),
+)

@@ -124,7 +124,7 @@ android {
         versionCode releaseVersionCode
         versionName releaseVersionName
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner "com.mochisofts.mata.MataTestRunner"
     }
 
     signingConfigs {
@@ -185,6 +185,12 @@ android {
     }
     sourceSets {
         androidTest.assets.srcDir "$projectDir/schemas"
+    }
+    // Keep both app languages available when switching while offline.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
     lint {
         abortOnError = true

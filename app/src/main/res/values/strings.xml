@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MATA</string>
+    <string name="app_name" translatable="false">MATA</string>
 
     <!-- Common actions and labels -->
     <string name="action_back">戻る</string>
@@ -321,7 +321,7 @@
     <string name="todo_due_none">期限設定なし</string>
     <string name="todo_recurrence_monthly_day_format">毎月%1$d日</string>
     <string name="todo_recurrence_monthly_nth_weekdays_format">毎月 %1$s</string>
-    <string name="todo_recurrence_nth_weekday_item_format">第%1$d %2$s曜日</string>
+    <string name="todo_recurrence_nth_weekday_item_format">第%1$s %2$s曜日</string>
     <string name="todo_recurrence_every_n_days_format">%1$d日ごと</string>
     <string name="todo_recurrence_weekly_interval_count_format">%1$d週間に%2$d回</string>
     <string name="todo_recurrence_with_day_filter_format">%1$s・%2$s</string>
@@ -348,7 +348,7 @@
     <string name="todo_editor_selected_weekdays_label">実行する曜日</string>
     <string name="todo_editor_monthly_day_label">毎月の実行日</string>
     <string name="todo_editor_monthly_nth_weekdays_label">実行する第X曜日（複数選択可）</string>
-    <string name="todo_editor_ordinal_format">第%1$d</string>
+    <string name="todo_editor_ordinal_format">第%1$s</string>
     <string name="todo_editor_interval_days_label">実行間隔</string>
     <string name="todo_editor_period_weeks_label">繰り返し期間</string>
     <string name="todo_editor_week_count_format">%1$d週間</string>
@@ -656,7 +656,7 @@
     <string name="widget_deadline_format">%1$d:%2$02d</string>
     <string name="widget_deadline_next_day_format">翌日 %1$d:%2$02d</string>
     <string name="widget_progress_format">%1$d/%2$d回</string>
-    <string name="widget_logical_date_format">%1$d月%2$d日分</string>
+    <string name="widget_logical_date_format">%1$s月%2$d日分</string>
     <string name="widget_action_prompt">%1$sに対する操作を選択してください。</string>
     <string name="widget_action_unavailable">このTODOは現在操作できません。</string>
     <string name="widget_last_updated_format">最終更新 %1$s</string>
@@ -677,7 +677,24 @@
     <string name="label_disabled">無効</string>
     <string name="todo_due_date_format">期限 %1$s</string>
     <string name="todo_carry_over_format">繰り越し（%1$s分）</string>
-    <string name="widget_due_date_format">期限 %1$d/%2$d</string>
-    <string name="widget_carry_over_format">繰り越し %1$d/%2$d分</string>
+    <string name="widget_due_date_format">期限 %1$s/%2$d</string>
+    <string name="widget_carry_over_format">繰り越し %1$s/%2$d分</string>
     <string name="todo_resolution_date_label">解決日</string>
+    <string name="date_time_pattern_full">yyyy年M月d日（E）H:mm</string>
+    <string name="display_locale_tag">ja</string>
+    <string name="holiday_usage_status">日本の祝日を使用</string>
+    <string name="settings_holiday_usage_title">祝日の扱い</string>
+    <string name="holiday_disabled_english_description">英語表示では祝日判定を行いません。平日は月〜金、週末は土日のみです。</string>
+    <string-array name="short_months">
+        <item>1</item><item>2</item><item>3</item><item>4</item><item>5</item><item>6</item>
+        <item>7</item><item>8</item><item>9</item><item>10</item><item>11</item><item>12</item>
+    </string-array>
+    <string-array name="monthly_ordinals">
+        <item>1</item><item>2</item><item>3</item><item>4</item><item>5</item>
+    </string-array>
+    <plurals name="notification_minutes"><item quantity="other">%d分</item></plurals>
+    <plurals name="notification_hours"><item quantity="other">%d時間</item></plurals>
+    <plurals name="notification_days"><item quantity="other">%d日</item></plurals>
+    <plurals name="recurrence_interval_days"><item quantity="other">%d日ごと</item></plurals>
+    <plurals name="recurrence_completion_days"><item quantity="other">前回完了日から%d日後</item></plurals>
 </resources>

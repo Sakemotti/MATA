@@ -122,7 +122,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
+import androidx.compose.ui.res.pluralStringResource
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 
@@ -664,12 +665,12 @@ private fun DailyPlannerHeader(
                         text = if (isToday) {
                             stringResource(
                                 R.string.todo_list_today_date_format,
-                                selectedDate.toJapaneseDate(
+                                selectedDate.toDisplayDate(
                                     stringResource(R.string.date_pattern_short),
                                 ),
                             )
                         } else {
-                            selectedDate.toJapaneseDate(
+                            selectedDate.toDisplayDate(
                                 stringResource(R.string.date_pattern_short),
                             )
                         },
@@ -811,7 +812,7 @@ internal fun TodoOccurrenceRow(
                 ) {
                     if (displayLogicalDate) {
                         Text(
-                            occurrence.logicalDate.toJapaneseDate(
+                            occurrence.logicalDate.toDisplayDate(
                                 stringResource(R.string.date_pattern_short),
                             ),
                         )
@@ -820,7 +821,7 @@ internal fun TodoOccurrenceRow(
                         Text(
                             stringResource(
                                 R.string.todo_due_date_format,
-                                occurrence.effectiveDueDate.toJapaneseDate(
+                                occurrence.effectiveDueDate.toDisplayDate(
                                     stringResource(R.string.date_pattern_short),
                                 ),
                             ),
@@ -849,7 +850,7 @@ internal fun TodoOccurrenceRow(
                         MataStatusLabel(
                             text = stringResource(
                                 R.string.todo_carry_over_format,
-                                occurrence.scheduledLogicalDate.toJapaneseDate(
+                                occurrence.scheduledLogicalDate.toDisplayDate(
                                     stringResource(R.string.date_pattern_short),
                                 ),
                             ),
@@ -956,8 +957,9 @@ private fun EmptyTodos(message: String) {
     }
 }
 
-private fun LocalDate.toJapaneseDate(pattern: String): String =
-    format(DateTimeFormatter.ofPattern(pattern, Locale.JAPANESE))
+@Composable
+private fun LocalDate.toDisplayDate(pattern: String): String =
+    format(DateTimeFormatter.ofPattern(pattern, mataDisplayLocale()))
 
 @Composable
 private fun TodoOccurrence.detailModalData(): TodoDetailModalData = TodoDetailModalData(
@@ -974,13 +976,13 @@ private fun TodoOccurrence.detailModalData(): TodoDetailModalData = TodoDetailMo
             fields = listOf(
                 TodoDetailField(
                     label = stringResource(R.string.todo_editor_execution_date_label),
-                    value = scheduledLogicalDate.toJapaneseDate(
+                    value = scheduledLogicalDate.toDisplayDate(
                         stringResource(R.string.date_pattern_plain),
                     ),
                 ),
                 TodoDetailField(
                     label = stringResource(R.string.todo_editor_due_date_label),
-                    value = effectiveDueDate.toJapaneseDate(stringResource(R.string.date_pattern_plain)),
+                    value = effectiveDueDate.toDisplayDate(stringResource(R.string.date_pattern_plain)),
                 ),
                 TodoDetailField(
                     label = stringResource(R.string.calendar_history_due),
@@ -1014,7 +1016,7 @@ private fun TodoOccurrence.detailModalData(): TodoDetailModalData = TodoDetailMo
             fields = listOf(
                 TodoDetailField(
                     label = stringResource(R.string.calendar_history_logical_date),
-                    value = logicalDate.toJapaneseDate(stringResource(R.string.date_pattern_plain)),
+                    value = logicalDate.toDisplayDate(stringResource(R.string.date_pattern_plain)),
                 ),
                 TodoDetailField(
                     label = stringResource(R.string.calendar_history_state),
@@ -1027,7 +1029,7 @@ private fun TodoOccurrence.detailModalData(): TodoDetailModalData = TodoDetailMo
 
 @Composable
 internal fun recurrenceSummary(todo: Todo): String = when (todo.recurrenceType) {
-    RecurrenceType.ONCE -> todo.startDate.toJapaneseDate(stringResource(R.string.date_pattern_short))
+    RecurrenceType.ONCE -> todo.startDate.toDisplayDate(stringResource(R.string.date_pattern_short))
     RecurrenceType.DAILY -> stringResource(R.string.label_daily)
     RecurrenceType.WEEKDAYS -> stringResource(R.string.label_weekdays)
     RecurrenceType.SELECTED_WEEKDAYS -> when (todo.recurrenceRule.dayFilter) {
@@ -1042,12 +1044,14 @@ internal fun recurrenceSummary(todo: Todo): String = when (todo.recurrenceType) 
     )
     RecurrenceType.MONTHLY_NTH_WEEKDAYS -> stringResource(R.string.label_monthly_nth_weekdays)
     RecurrenceType.MONTH_END -> stringResource(R.string.label_month_end)
-    RecurrenceType.EVERY_N_DAYS -> stringResource(
-        R.string.todo_recurrence_every_n_days_format,
+    RecurrenceType.EVERY_N_DAYS -> pluralStringResource(
+        R.plurals.recurrence_interval_days,
+        todo.recurrenceRule.intervalDays ?: 1,
         todo.recurrenceRule.intervalDays ?: 1,
     )
-    RecurrenceType.AFTER_COMPLETION_DAYS -> stringResource(
-        R.string.todo_recurrence_after_completion_days_format,
+    RecurrenceType.AFTER_COMPLETION_DAYS -> pluralStringResource(
+        R.plurals.recurrence_completion_days,
+        todo.recurrenceRule.intervalDays ?: 1,
         todo.recurrenceRule.intervalDays ?: 1,
     )
     RecurrenceType.WEEKLY_COUNT -> {

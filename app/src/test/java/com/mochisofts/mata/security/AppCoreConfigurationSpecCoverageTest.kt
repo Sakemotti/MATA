@@ -153,7 +153,7 @@ class AppCoreConfigurationSpecCoverageTest {
 
     private fun stringValue(relativePath: String, name: String): String {
         val source = source(relativePath)
-        val match = Regex("""<string\s+name=[\"]${Regex.escape(name)}[\"]>([^<]+)</string>""")
+        val match = Regex("""<string\s+name=[\"]${Regex.escape(name)}[\"][^>]*>([^<]+)</string>""")
             .find(source)
         assertNotNull("Missing string resource $name in $relativePath", match)
         return requireNotNull(match).groupValues[1]

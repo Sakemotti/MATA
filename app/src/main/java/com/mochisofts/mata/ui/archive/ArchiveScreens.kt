@@ -133,7 +133,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
+import com.mochisofts.mata.core.designsystem.mataOrdinal
+import androidx.compose.ui.res.pluralStringResource
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1514,7 +1516,7 @@ private fun recurrenceDescription(rule: RecurrenceRule): String = when (rule.typ
             .map { value ->
                 stringResource(
                     R.string.todo_recurrence_nth_weekday_item_format,
-                    value.ordinal,
+                    mataOrdinal(value.ordinal),
                     weekdayLabel(value.dayOfWeek),
                 )
             }
@@ -1524,12 +1526,14 @@ private fun recurrenceDescription(rule: RecurrenceRule): String = when (rule.typ
         )
     }
     RecurrenceType.MONTH_END -> stringResource(R.string.label_month_end)
-    RecurrenceType.EVERY_N_DAYS -> stringResource(
-        R.string.todo_recurrence_every_n_days_format,
+    RecurrenceType.EVERY_N_DAYS -> pluralStringResource(
+        R.plurals.recurrence_interval_days,
+        rule.intervalDays ?: 1,
         rule.intervalDays ?: 1,
     )
-    RecurrenceType.AFTER_COMPLETION_DAYS -> stringResource(
-        R.string.todo_recurrence_after_completion_days_format,
+    RecurrenceType.AFTER_COMPLETION_DAYS -> pluralStringResource(
+        R.plurals.recurrence_completion_days,
+        rule.intervalDays ?: 1,
         rule.intervalDays ?: 1,
     )
     RecurrenceType.WEEKLY_COUNT -> {
@@ -1629,12 +1633,12 @@ private fun archiveSortLabel(order: ArchiveSortOrder): String = stringResource(
 
 @Composable
 private fun LocalDate.toPlainDate(): String = format(
-    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_plain), Locale.JAPANESE),
+    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_plain), mataDisplayLocale()),
 )
 
 @Composable
 private fun formatEpochMillis(value: Long): String = Instant.ofEpochMilli(value)
     .atZone(ZoneId.systemDefault())
-    .format(DateTimeFormatter.ofPattern(stringResource(R.string.date_time_pattern), Locale.JAPANESE))
+    .format(DateTimeFormatter.ofPattern(stringResource(R.string.date_time_pattern), mataDisplayLocale()))
 
 private const val DEFAULT_CATEGORY_ICON = "CategoryOff"

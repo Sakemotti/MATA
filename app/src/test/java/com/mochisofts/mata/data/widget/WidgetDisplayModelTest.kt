@@ -111,6 +111,20 @@ class WidgetDisplayModelTest {
         assertFalse(holiday.holidayDataProvisional)
     }
 
+    @Test
+    fun disabledHolidaysIgnoreRawCacheWithoutProvisionalWarnings() {
+        val date = now.toLocalDate()
+        val weekday = todo("weekday-en", "Weekday", null,
+            recurrenceRule = RecurrenceRule(RecurrenceType.WEEKDAYS))
+        val weekend = todo("weekend-en", "Weekend", null,
+            recurrenceRule = RecurrenceRule(RecurrenceType.SELECTED_WEEKDAYS,
+                dayFilter = com.mochisofts.mata.domain.model.RecurrenceDayFilter.WEEKENDS_HOLIDAYS))
+        val source = WidgetSourceData(listOf(weekday, weekend), emptyList(), emptyList(), setOf(date))
+        val model = build(source, holidayState = HolidaySnapshot(holidaysEnabled = false))
+        assertEquals(listOf("weekday-en"), model.groups.flatMap { it.items }.map { it.todoId })
+        assertFalse(model.holidayDataProvisional)
+    }
+
     private fun build(
         source: WidgetSourceData,
         holidayState: HolidaySnapshot = HolidaySnapshot(),

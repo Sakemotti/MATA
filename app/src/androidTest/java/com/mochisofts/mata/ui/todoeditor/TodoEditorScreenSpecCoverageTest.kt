@@ -1,6 +1,10 @@
 package com.mochisofts.mata.ui.todoeditor
 
 import androidx.compose.runtime.mutableStateOf
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -24,6 +28,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mochisofts.mata.R
+import com.mochisofts.mata.core.common.LocaleTestContent
 import com.mochisofts.mata.core.designsystem.MataTheme
 import com.mochisofts.mata.core.navigation.TODO_EDITOR_CATEGORY_RESULT_KEY
 import com.mochisofts.mata.core.navigation.todoEditorSavedMessageRes
@@ -507,6 +512,46 @@ class TodoEditorScreenSpecCoverageTest {
         composeRule.onNodeWithText(text(R.string.action_save)).assertIsNotEnabled()
     }
 
+    @Test
+    fun l356_englishEditorKeepsActionsReachableAcrossThemesAndLargeText() {
+        val original = existingTodo().copy(title = "朝のストレッチ")
+        val viewModel = viewModel(todo = original, holidaySnapshot = HolidaySnapshot(holidaysEnabled = false))
+        val appearance = mutableStateOf(AppTheme.LIGHT to 1f)
+        composeRule.setContent {
+            LocaleTestContent("en-US", appearance.value.first, appearance.value.second) {
+                TodoEditorScreen(onBack = {}, onSaved = {}, onNotFound = {}, viewModel = viewModel)
+            }
+        }
+        waitForText("Edit TODO")
+        composeRule.onNodeWithText(original.title).assertIsDisplayed()
+        composeRule.runOnIdle { viewModel.setRecurrence(RecurrenceType.MONTHLY_NTH_WEEKDAYS) }
+        composeRule.onNodeWithText("1st").performScrollTo().assertIsDisplayed()
+        composeRule.runOnIdle { viewModel.setRecurrence(RecurrenceType.WEEKDAYS) }
+        composeRule.onNodeWithText("Public holidays are not used in English. Weekdays means Monday to Friday; weekends means Saturday and Sunday only.")
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Japanese holiday data is unavailable. Schedules are provisional.").assertDoesNotExist()
+        composeRule.runOnIdle {
+            viewModel.setRecurrence(RecurrenceType.AFTER_COMPLETION_DAYS)
+            viewModel.setIntervalDays("1")
+        }
+        for (theme in listOf(AppTheme.LIGHT, AppTheme.DARK)) {
+            for (fontScale in listOf(1f, 2f)) {
+                composeRule.runOnIdle { appearance.value = theme to fontScale }
+                composeRule.onNodeWithTag(TODO_EDITOR_CARRY_OVER_TAG)
+                    .performScrollTo().assertIsOn().assertIsNotEnabled()
+                composeRule.onNodeWithText("Save").assertIsDisplayed().assertIsEnabled()
+                composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+                composeRule.runOnIdle { assertEquals(original.title, viewModel.uiState.value.title) }
+                val directory = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)!!
+                val file = java.io.File(directory, "english-editor-${theme.name}-${fontScale}.png")
+                file.outputStream().use { output ->
+                    composeRule.onRoot().captureToImage().asAndroidBitmap()
+                        .compress(Bitmap.CompressFormat.PNG, 100, output)
+                }
+            }
+        }
+    }
+
     private fun setScreen(
         displayedViewModel: androidx.compose.runtime.MutableState<TodoEditorViewModel>,
         onBack: () -> Unit = {},
@@ -530,13 +575,14 @@ class TodoEditorScreenSpecCoverageTest {
         todo: Todo? = null,
         categories: List<Category> = emptyList(),
         completedDates: List<LocalDate> = emptyList(),
+        holidaySnapshot: HolidaySnapshot = HolidaySnapshot(),
     ) = TodoEditorViewModel(
         savedStateHandle = SavedStateHandle(mapOf("todoId" to todo?.id, "initialDate" to null)),
         todoRepository = TodoEditorTestTodoRepository(todo, completedDates),
         categoryRepository = TodoEditorTestCategoryRepository(categories),
         settingsRepository = TodoEditorTestSettingsRepository(),
         notificationScheduler = TodoEditorTestNotificationScheduler(),
-        holidayRepository = TodoEditorTestHolidayRepository(),
+        holidayRepository = TodoEditorTestHolidayRepository(holidaySnapshot),
         clock = FIXED_CLOCK,
     )
 
@@ -709,8 +755,7 @@ private class TodoEditorTestNotificationScheduler : NotificationScheduler {
     override suspend fun cancelTodo(todoId: String) = Unit
 }
 
-private class TodoEditorTestHolidayRepository : HolidayRepository {
-    private val state = HolidaySnapshot()
+private class TodoEditorTestHolidayRepository(private val state: HolidaySnapshot = HolidaySnapshot()) : HolidayRepository {
     override val snapshot: Flow<HolidaySnapshot> = flowOf(state)
     override suspend fun currentSnapshot(): HolidaySnapshot = state
     override suspend fun needsRefresh(): Boolean = false

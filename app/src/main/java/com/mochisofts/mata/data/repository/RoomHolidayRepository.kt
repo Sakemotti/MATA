@@ -6,6 +6,8 @@ import com.mochisofts.mata.data.holiday.HolidayHttpClient
 import com.mochisofts.mata.data.holiday.HolidayHttpResponse
 import com.mochisofts.mata.data.holiday.HolidayHttpValidators
 import com.mochisofts.mata.data.holiday.HolidayJsonParser
+import com.mochisofts.mata.data.holiday.HolidayUsagePolicy
+import com.mochisofts.mata.data.holiday.JapaneseHolidayUsagePolicy
 import com.mochisofts.mata.data.holiday.ParsedHoliday
 import com.mochisofts.mata.data.local.HolidayDao
 import com.mochisofts.mata.data.local.HolidayEntity
@@ -42,6 +44,7 @@ class RoomHolidayRepository @Inject constructor(
     private val updateStateDao: HolidayUpdateStateDao,
     private val httpClient: HolidayHttpClient,
     private val clock: Clock,
+    private val usagePolicy: HolidayUsagePolicy = JapaneseHolidayUsagePolicy,
 ) : HolidayRepository {
     private val refreshMutex = Mutex()
     private val refreshing = MutableStateFlow(false)
@@ -51,7 +54,9 @@ class RoomHolidayRepository @Inject constructor(
         fetchStateDao.observeAll(),
         updateStateDao.observeCurrent(),
         refreshing,
-    ) { holidays, states, update, isRefreshing ->
+        usagePolicy.enabled,
+    ) { holidays, states, update, isRefreshing, enabled ->
+        if (!enabled) return@combine HolidaySnapshot(holidaysEnabled = false)
         val years = supportedYears()
         val now = clock.millis()
         val statesByYear = states.associateBy(HolidayFetchStateEntity::year)
@@ -80,9 +85,14 @@ class RoomHolidayRepository @Inject constructor(
         )
     }
 
-    override suspend fun currentSnapshot(): HolidaySnapshot = snapshot.first()
+    override suspend fun currentSnapshot(): HolidaySnapshot = if (usagePolicy.isEnabled()) {
+        snapshot.first()
+    } else {
+        HolidaySnapshot(holidaysEnabled = false)
+    }
 
     override suspend fun needsRefresh(): Boolean {
+        if (!usagePolicy.isEnabled()) return false
         updateStateDao.findCurrent()?.let { state ->
             if (!state.notificationProcessed || !state.widgetProcessed) return true
         }
@@ -100,6 +110,7 @@ class RoomHolidayRepository @Inject constructor(
     }
 
     override suspend fun refresh(): HolidayRefreshResult = refreshMutex.withLock {
+        if (!usagePolicy.isEnabled()) return@withLock HolidayRefreshResult(successful = true)
         val years = supportedYears()
         val beforeStates = fetchStateDao.findForYears(years.toList()).associateBy { it.year }
         val requestTime = clock.millis()

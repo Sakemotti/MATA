@@ -107,7 +107,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
+import com.mochisofts.mata.core.designsystem.mataOrdinal
 
 private enum class DatePickerTarget {
     START,
@@ -336,7 +337,7 @@ fun TodoEditorScreen(
                                 if (selectedEndDate == null) {
                                     stringResource(R.string.todo_editor_indefinite)
                                 } else {
-                                    selectedEndDate.toJapaneseDate()
+                                    selectedEndDate.toDisplayDate()
                                 },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -628,7 +629,7 @@ private fun DateField(
     displayValueOverride: String? = null,
 ) {
     val label = stringResource(labelRes)
-    val displayValue = displayValueOverride ?: value.toJapaneseDate()
+    val displayValue = displayValueOverride ?: value.toDisplayDate()
     val fieldContentDescription = stringResource(
         R.string.content_description_field_value,
         label,
@@ -814,7 +815,7 @@ private fun RecurrenceParameters(state: TodoEditorUiState, viewModel: TodoEditor
             Text(stringResource(R.string.todo_editor_monthly_nth_weekdays_label))
             (1..5).forEach { ordinal ->
                 Text(
-                    stringResource(R.string.todo_editor_ordinal_format, ordinal),
+                    stringResource(R.string.todo_editor_ordinal_format, mataOrdinal(ordinal)),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -996,6 +997,13 @@ private fun SchedulePreview(state: TodoEditorUiState) {
         lastResolvedLogicalDate = state.lastResolvedLogicalDate,
     )
     val previewFrom = maxOf(state.today, state.startDate)
+    if (todo.recurrenceRule.usesHolidayData() && !state.holidaySnapshot.holidaysEnabled) {
+        Text(
+            stringResource(R.string.holiday_disabled_english_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (state.recurrenceType.isCountBased) {
         val period = todo.recurrencePeriod(previewFrom, state.weekStart)
         if (period == null) {
@@ -1010,8 +1018,8 @@ private fun SchedulePreview(state: TodoEditorUiState) {
             Text(
                 stringResource(
                     R.string.todo_editor_count_preview_format,
-                    period.startDate.toJapaneseDate(),
-                    period.endDate.toJapaneseDate(),
+                    period.startDate.toDisplayDate(),
+                    period.endDate.toDisplayDate(),
                     period.requiredCount,
                     progress.completedCount,
                     progress.remainingCount,
@@ -1025,7 +1033,7 @@ private fun SchedulePreview(state: TodoEditorUiState) {
     } else if (state.recurrenceType.isCompletionBased) {
         val nextDate = todo.nextCompletionScheduledDate()
         Text(
-            nextDate?.toJapaneseDate() ?: stringResource(R.string.todo_editor_no_upcoming_dates),
+            nextDate?.toDisplayDate() ?: stringResource(R.string.todo_editor_no_upcoming_dates),
             modifier = Modifier.testTag(todoEditorFixedPreviewTag(0)),
         )
         Text(
@@ -1043,7 +1051,7 @@ private fun SchedulePreview(state: TodoEditorUiState) {
         } else {
             dates.forEachIndexed { index, date ->
                 Text(
-                    date.toJapaneseDate(),
+                    date.toDisplayDate(),
                     modifier = Modifier.testTag(todoEditorFixedPreviewTag(index)),
                 )
             }
@@ -1067,7 +1075,7 @@ private fun SchedulePreview(state: TodoEditorUiState) {
                     Text(
                         stringResource(
                             R.string.todo_editor_excluded_holiday_format,
-                            date.toJapaneseDate(),
+                            date.toDisplayDate(),
                             name,
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -1190,8 +1198,8 @@ private fun weekdayLabel(day: DayOfWeek): String = stringResource(
 )
 
 @Composable
-private fun LocalDate.toJapaneseDate(): String = format(
-    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_full), Locale.JAPANESE),
+private fun LocalDate.toDisplayDate(): String = format(
+    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_full), mataDisplayLocale()),
 )
 
 internal const val TODO_EDITOR_UNCATEGORIZED_MENU_TAG = "todo-editor-category-uncategorized"

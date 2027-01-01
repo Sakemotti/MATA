@@ -43,6 +43,29 @@ import org.junit.runner.RunWith
 /** One Room-to-alarm-gateway integration test per notification release test-spec ID. */
 @RunWith(AndroidJUnit4::class)
 class NotificationSchedulerTestSpecCoverageTest {
+    @Test
+    fun l356_languageHolidayPolicyRebuildsAlarmsWithoutChangingSavedNotificationSettings() = runBlocking {
+        insertTodo(rule = RecurrenceRule(RecurrenceType.WEEKDAYS))
+        insertNotification()
+        insertExecution()
+        val japanese = HolidaySnapshot(namesByDate = mapOf(LocalDate.of(2026, 8, 11) to "cached holiday"))
+        holidays.snapshot.value = japanese
+        scheduler.rebuildAll()
+        assertSingleFutureNotification(expectedDate = "2026-08-12")
+        val settingsBefore = database.todoNotificationDao().findForTodo(TODO_ID)
+        val historyBefore = database.todoExecutionDao().findById("history")
+
+        holidays.snapshot.value = japanese.copy(holidaysEnabled = false)
+        scheduler.rebuildAll()
+        assertSingleFutureNotification(expectedDate = "2026-08-11")
+
+        holidays.snapshot.value = japanese
+        scheduler.rebuildAll()
+        assertSingleFutureNotification(expectedDate = "2026-08-12")
+        assertEquals(settingsBefore, database.todoNotificationDao().findForTodo(TODO_ID))
+        assertEquals(historyBefore, database.todoExecutionDao().findById("history"))
+    }
+
     private lateinit var database: MataDatabase
     private lateinit var scheduler: AndroidNotificationScheduler
     private lateinit var gateway: RecordingAlarmGateway
