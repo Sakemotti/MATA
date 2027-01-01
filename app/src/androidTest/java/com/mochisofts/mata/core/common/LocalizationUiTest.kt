@@ -1,8 +1,10 @@
 package com.mochisofts.mata.core.common
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.LocaleList
-import android.view.ContextThemeWrapper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -20,7 +22,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.core.app.ApplicationProvider
 import com.mochisofts.mata.core.designsystem.MataTheme
 import com.mochisofts.mata.domain.model.AppTheme
 import com.mochisofts.mata.domain.model.RecurrenceRule
@@ -44,10 +46,16 @@ internal fun LocaleTestContent(
     val base = LocalContext.current
     val configuration = LocalConfiguration.current
     val context = remember(language, base, configuration) {
-        ContextThemeWrapper(base, 0).apply {
-            applyOverrideConfiguration(Configuration(configuration).apply {
+        // Use the target app's resources independently of the test host's configuration.
+        // The wrapper retains the host Activity's result/saved-state owner chain.
+        val target = ApplicationProvider.getApplicationContext<Context>()
+        val localizedResources = target.createConfigurationContext(
+            Configuration(target.resources.configuration).apply {
                 setLocales(LocaleList.forLanguageTags(language))
-            })
+            },
+        ).resources
+        object : ContextWrapper(base) {
+            override fun getResources(): Resources = localizedResources
         }
     }
     val density = LocalDensity.current
