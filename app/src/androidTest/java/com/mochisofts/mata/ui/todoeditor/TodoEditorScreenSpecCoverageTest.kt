@@ -255,6 +255,39 @@ class TodoEditorScreenSpecCoverageTest {
     }
 
     @Test
+    fun dependencyUpgrade_numberDropdownsKeepRecurrenceSelectionsWorking() {
+        val viewModel = viewModel()
+        setScreen(mutableStateOf(viewModel))
+        waitForText(text(R.string.todo_editor_add_title))
+
+        composeRule.runOnIdle { viewModel.setRecurrence(RecurrenceType.WEEKLY_COUNT) }
+        composeRule.onNode(
+            hasText(text(R.string.todo_editor_period_weeks_label)) and hasClickAction(),
+        ).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.todo_editor_week_count_format, 2)).performClick()
+        composeRule.runOnIdle { assertEquals(2, viewModel.uiState.value.periodWeeks) }
+        composeRule.onNode(
+            hasText(text(R.string.todo_editor_weekly_count_label)) and hasClickAction(),
+        ).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.todo_editor_count_format, 3)).performClick()
+        composeRule.runOnIdle { assertEquals(3, viewModel.uiState.value.weeklyCount) }
+
+        composeRule.runOnIdle { viewModel.setRecurrence(RecurrenceType.MONTHLY_DAY) }
+        composeRule.onNode(
+            hasText(text(R.string.todo_editor_monthly_day_label)) and hasClickAction(),
+        ).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.todo_editor_day_count_format, 2)).performClick()
+        composeRule.runOnIdle { assertEquals(2, viewModel.uiState.value.monthlyDay) }
+
+        composeRule.runOnIdle { viewModel.setRecurrence(RecurrenceType.MONTHLY_COUNT) }
+        composeRule.onNode(
+            hasText(text(R.string.todo_editor_monthly_count_label)) and hasClickAction(),
+        ).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.todo_editor_count_format, 3)).performClick()
+        composeRule.runOnIdle { assertEquals(3, viewModel.uiState.value.monthlyCount) }
+    }
+
+    @Test
     fun te013_schedulePreviewShowsThreeFixedDatesAndLiveCountProgress() {
         val todo = existingTodo().copy(startDate = TODAY.minusDays(14))
         val completedDates = listOf(TODAY.minusDays(1), TODAY)
