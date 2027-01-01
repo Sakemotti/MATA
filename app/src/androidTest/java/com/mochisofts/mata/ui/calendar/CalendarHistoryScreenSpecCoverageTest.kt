@@ -29,7 +29,10 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -76,6 +79,7 @@ import com.mochisofts.mata.domain.model.TodoNotification
 import com.mochisofts.mata.domain.repository.HistoryRepository
 import com.mochisofts.mata.domain.repository.SettingsRepository
 import com.mochisofts.mata.ui.common.TodoDetailFullScreen
+import com.mochisofts.mata.ui.common.TODO_DETAIL_SCREEN_TAG
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -306,7 +310,10 @@ class CalendarHistoryScreenSpecCoverageTest {
         restorationTester.emulateSavedInstanceStateRestore()
 
         composeRule.onNodeWithText("TODO詳細").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("閉じる").performClick()
+        composeRule.onNode(
+            hasContentDescription(text(R.string.action_close)) and
+                hasAnyAncestor(hasTestTag(TODO_DETAIL_SCREEN_TAG)),
+        ).performClick()
         composeRule.onNodeWithText("2026年8月").assertIsDisplayed()
         composeRule.onNodeWithText("回転復元履歴 24").assertIsDisplayed()
         composeRule.onNodeWithText("回転復元履歴 1").assertIsNotDisplayed()

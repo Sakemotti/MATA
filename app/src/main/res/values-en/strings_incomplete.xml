@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="incomplete_title">Incomplete TODOs</string>
+    <string name="incomplete_description">Today’s pending items and past missed occurrences or unmet periods, grouped by TODO. Future occurrences, completed, skipped and archived items are not included.</string>
+    <string name="incomplete_count">TODOs: %1$d</string>
+    <string name="incomplete_group_count">Pending or missed: %1$d</string>
+    <string name="incomplete_past_count">Past: %1$d</string>
+    <string name="incomplete_range">Dates: %1$s–%2$s</string>
+    <string name="incomplete_current">A pending occurrence is available today</string>
+    <string name="incomplete_current_period">Current period: %1$d remaining</string>
+    <string name="incomplete_expand">Show dates</string>
+    <string name="incomplete_collapse">Hide dates</string>
+    <string name="incomplete_history_page">Past: %1$d–%2$d of %3$d</string>
+    <string name="incomplete_period">%1$s–%2$s (goal not met)</string>
+    <string name="incomplete_register">Add again for today</string>
+    <string name="incomplete_register_explanation">Create a new TODO without changing the original history or repeat settings. It starts today, without repetition, a deadline or notifications. Saving removes the current original items from this incomplete list. Canceling changes nothing.</string>
+    <string name="incomplete_hide">Hide from incomplete TODOs</string>
+    <string name="incomplete_hide_title">Hide these incomplete items?</string>
+    <string name="incomplete_hide_message">Hide the current incomplete items for “%1$s”. History, today’s TODO list and widgets will not change. It will reappear if new incomplete items occur.</string>
+    <string name="incomplete_hidden">Current incomplete items hidden</string>
+    <string name="incomplete_empty">No incomplete TODOs</string>
+    <string name="incomplete_filter_empty">No incomplete TODOs match these filters</string>
+    <string name="incomplete_load_error">Could not load incomplete TODOs</string>
+    <string name="incomplete_action_error">The list may have changed, or the action failed. Reload and try again.</string>
+    <string name="incomplete_already_handled">These incomplete items are already hidden. Please check the updated list.</string>
+    <string name="incomplete_reconciling">Checking past history…</string>
+    <string name="incomplete_all_categories">All categories</string>
+    <string name="incomplete_home">TODOs with past incomplete items: %1$d</string>
+    <string name="incomplete_open">View list</string>
+    <string name="incomplete_previous_page">Previous dates</string>
+    <string name="incomplete_next_page">Next dates</string>
+</resources>

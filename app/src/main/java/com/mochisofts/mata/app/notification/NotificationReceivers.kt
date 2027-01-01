@@ -48,7 +48,7 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mochisofts.mata.core.common.mataDisplayLocale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -141,6 +141,7 @@ class NotificationReconcileReceiver : BroadcastReceiver() {
     @Inject lateinit var workScheduler: NotificationReconcileWorkScheduler
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_LOCALE_CHANGED) NotificationChannels.create(context)
         workScheduler.enqueueRebuild()
     }
 }
@@ -272,14 +273,7 @@ class NotificationPresenter @Inject constructor(
     ) {
         if (!canPost()) return
         val notificationId = scheduled.requestCode
-        val body = buildList {
-            add(categoryName ?: context.getString(R.string.label_uncategorized))
-            add(logicalDate.format(JAPANESE_DATE_FORMATTER))
-            add(deadlineText(deadline, now, isBoundary))
-            progress?.let {
-                add(context.getString(R.string.notification_progress_format, it.completedCount, it.period.requiredCount))
-            }
-        }.joinToString("・")
+        val body = reminderBody(categoryName, logicalDate, deadline, now, isBoundary, progress)
         val publicVersion = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
@@ -307,6 +301,24 @@ class NotificationPresenter @Inject constructor(
         manager.notify(reminderNotificationTag(todo.id, logicalDate), notificationId, builder.build())
         updateGroupSummary()
     }
+
+    internal fun reminderBody(
+        categoryName: String?,
+        logicalDate: LocalDate,
+        deadline: ZonedDateTime,
+        now: ZonedDateTime,
+        isBoundary: Boolean,
+        progress: RecurrenceProgress?,
+    ): String = buildList {
+        add(categoryName ?: context.getString(R.string.label_uncategorized))
+        add(logicalDate.format(DateTimeFormatter.ofPattern(
+            context.getString(R.string.date_pattern_full), context.resources.mataDisplayLocale(),
+        )))
+        add(deadlineText(deadline, now, isBoundary))
+        progress?.let {
+            add(context.getString(R.string.notification_progress_format, it.completedCount, it.period.requiredCount))
+        }
+    }.joinToString(context.getString(R.string.list_separator_middle_dot))
 
     @SuppressLint("MissingPermission")
     fun showCompletionFailed(todoId: String, date: LocalDate, notificationId: Int) =
@@ -396,9 +408,13 @@ class NotificationPresenter @Inject constructor(
         if (minutes == 0L) return context.getString(R.string.notification_due_now)
         val absolute = kotlin.math.abs(minutes)
         val quantity = when {
-            absolute % 1_440 == 0L -> context.getString(R.string.notification_day_count, absolute / 1_440)
-            absolute % 60 == 0L -> context.getString(R.string.notification_hour_count, absolute / 60)
-            else -> context.getString(R.string.notification_minute_count, absolute)
+            absolute % 1_440 == 0L -> context.resources.getQuantityString(
+                R.plurals.notification_days, (absolute / 1_440).toInt(), absolute / 1_440,
+            )
+            absolute % 60 == 0L -> context.resources.getQuantityString(
+                R.plurals.notification_hours, (absolute / 60).toInt(), absolute / 60,
+            )
+            else -> context.resources.getQuantityString(R.plurals.notification_minutes, absolute.toInt(), absolute)
         }
         return if (minutes > 0) {
             context.getString(R.string.notification_before_text, quantity)
@@ -468,8 +484,6 @@ class NotificationPresenter @Inject constructor(
         const val SUMMARY_TAG = "mata_summary"
         const val SUMMARY_ID = 9_001
         const val DEFAULT_COLOR_INDEX = 8
-        val JAPANESE_DATE_FORMATTER: DateTimeFormatter =
-            DateTimeFormatter.ofPattern("yyyy年M月d日（E）", Locale.JAPANESE)
         val CATEGORY_COLORS = intArrayOf(
             0xFFC62828.toInt(), 0xFFAD1457.toInt(), 0xFF6A1B9A.toInt(), 0xFF283593.toInt(),
             0xFF1565C0.toInt(), 0xFF0277BD.toInt(), 0xFF00838F.toInt(), 0xFF00796B.toInt(),

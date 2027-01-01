@@ -100,6 +100,7 @@ import com.mochisofts.mata.core.backup.BackupOperationStatus
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
 import java.time.DayOfWeek
 import kotlinx.coroutines.launch
 
@@ -265,6 +266,12 @@ fun SettingsScreen(
                             isSaving = state.savingSetting == SavingSetting.WEEK_START,
                             enabled = settingsEnabled,
                             onClick = { showWeekStartSheet = true },
+                        )
+                        HorizontalDivider()
+                        ListItem(
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            headlineContent = { Text(stringResource(R.string.settings_holiday_usage_title)) },
+                            supportingContent = { Text(stringResource(R.string.holiday_usage_status)) },
                         )
                         }
 
@@ -613,8 +620,9 @@ private fun RestoreConfirmationDialog(
     val summary = operation.summary ?: return
     val manifest = summary.manifest
     val timePattern = stringResource(R.string.date_time_pattern)
-    val createdAt = remember(manifest.createdAt, timePattern) {
-        DateTimeFormatter.ofPattern(timePattern)
+    val locale = mataDisplayLocale()
+    val createdAt = remember(manifest.createdAt, timePattern, locale) {
+        DateTimeFormatter.ofPattern(timePattern, locale)
             .format(Instant.ofEpochMilli(manifest.createdAt).atZone(ZoneId.systemDefault()))
     }
     AlertDialog(

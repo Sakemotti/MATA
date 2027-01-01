@@ -47,7 +47,7 @@ import com.mochisofts.mata.domain.model.NotificationValidationError
 import com.mochisofts.mata.domain.model.TodoNotification
 import com.mochisofts.mata.domain.model.validateNotifications
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mochisofts.mata.core.designsystem.mataDisplayLocale
 
 private data class NotificationDraft(
     val id: String?,
@@ -109,7 +109,9 @@ fun NotificationEditorSection(
                         } else {
                             stringResource(
                                 R.string.todo_editor_notification_next_format,
-                                preview.format(NOTIFICATION_DATE_TIME_FORMATTER),
+                                preview.format(DateTimeFormatter.ofPattern(
+                                    stringResource(R.string.date_time_pattern_full), mataDisplayLocale(),
+                                )),
                             )
                         },
                     )
@@ -323,6 +325,3 @@ private fun notificationErrorText(error: NotificationValidationError): String = 
         NotificationValidationError.AFTER_DAY_END -> R.string.error_todo_notification_after_day_end
     },
 )
-
-private val NOTIFICATION_DATE_TIME_FORMATTER =
-    DateTimeFormatter.ofPattern("yyyy年M月d日（E）H:mm", Locale.JAPANESE)

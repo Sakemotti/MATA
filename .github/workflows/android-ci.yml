@@ -113,6 +113,9 @@ jobs:
       - name: Verify external data contract
         run: node tools/test-specs/verify-external-data-contract.mjs
 
+      - name: Verify Japanese and English resources
+        run: node tools/test-specs/verify-localization.mjs
+
   android_verification:
     name: ${{ matrix.name }}
     needs: repository_security

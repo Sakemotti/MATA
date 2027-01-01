@@ -5,7 +5,6 @@ import androidx.room.withTransaction
 import com.mochisofts.mata.R
 import com.mochisofts.mata.data.local.CategoryDao
 import com.mochisofts.mata.data.local.CategoryEntity
-import com.mochisofts.mata.data.local.HolidayDao
 import com.mochisofts.mata.data.local.MataDatabase
 import com.mochisofts.mata.data.local.TodoDao
 import com.mochisofts.mata.data.local.TodoEntity
@@ -48,7 +47,6 @@ class RoomWidgetDisplayRepository @Inject constructor(
     private val categoryDao: CategoryDao,
     private val executionDao: TodoExecutionDao,
     private val runtimeStateDao: TodoRuntimeStateDao,
-    private val holidayDao: HolidayDao,
     private val settingsRepository: SettingsRepository,
     private val holidayRepository: HolidayRepository,
     private val clock: Clock,
@@ -70,10 +68,11 @@ class RoomWidgetDisplayRepository @Inject constructor(
                     currentLogicalDate.withDayOfMonth(1).minusDays(7).toString(),
                     currentLogicalDate.toString(),
                 ),
-                holidays = holidayDao.findAll().mapTo(mutableSetOf()) { LocalDate.parse(it.date) },
+                holidays = holidayState.dates,
                 runtimeStates = runtimeStateDao.findAll(),
             )
         }
+        val months = context.resources.getStringArray(R.array.short_months)
         return buildWidgetDisplayModel(
             now = now,
             source = data,
@@ -82,7 +81,7 @@ class RoomWidgetDisplayRepository @Inject constructor(
             holidayState = holidayState,
             uncategorizedName = context.getString(R.string.label_uncategorized),
             logicalDateLabel = { date ->
-                context.getString(R.string.widget_logical_date_format, date.monthValue, date.dayOfMonth)
+                context.getString(R.string.widget_logical_date_format, months[date.monthValue - 1], date.dayOfMonth)
             },
             deadlineLabel = { isNextDay, hour, minute ->
                 context.getString(
@@ -93,10 +92,10 @@ class RoomWidgetDisplayRepository @Inject constructor(
                 )
             },
             dueDateLabel = { date ->
-                context.getString(R.string.widget_due_date_format, date.monthValue, date.dayOfMonth)
+                context.getString(R.string.widget_due_date_format, months[date.monthValue - 1], date.dayOfMonth)
             },
             carryOverLabel = { date ->
-                context.getString(R.string.widget_carry_over_format, date.monthValue, date.dayOfMonth)
+                context.getString(R.string.widget_carry_over_format, months[date.monthValue - 1], date.dayOfMonth)
             },
         )
     }
@@ -128,6 +127,7 @@ internal fun buildWidgetDisplayModel(
     val createdAtByTodo = source.todos.associate { it.id to it.createdAt }
     val groupedItems = linkedMapOf<String?, MutableList<WidgetTodoItem>>()
     var provisional = false
+    val holidays = if (holidayState.holidaysEnabled) source.holidays else emptySet()
 
     source.todos.forEach { entity ->
         val todoExecutions = executionsByTodo[entity.id].orEmpty()
@@ -142,7 +142,7 @@ internal fun buildWidgetDisplayModel(
             pendingDate != null -> pendingDate
             todo.recurrenceType == com.mochisofts.mata.domain.model.RecurrenceType.ONCE &&
                 todo.isInExecutionWindow(targetDate) -> todo.startDate
-            todo.occursOn(targetDate, source.holidays) -> targetDate
+            todo.occursOn(targetDate, holidays) -> targetDate
             else -> return@forEach
         }
         if (todoExecutions.any { it.scheduledLogicalDate == scheduledDate.toString() }) return@forEach

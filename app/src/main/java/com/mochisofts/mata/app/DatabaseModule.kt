@@ -33,6 +33,8 @@ import com.mochisofts.mata.data.repository.RoomArchiveRepository
 import com.mochisofts.mata.data.repository.DataStoreSettingsRepository
 import com.mochisofts.mata.data.repository.RoomHolidayRepository
 import com.mochisofts.mata.data.holiday.HolidayHttpClient
+import com.mochisofts.mata.data.holiday.HolidayUsagePolicy
+import com.mochisofts.mata.data.holiday.AppHolidayUsagePolicy
 import com.mochisofts.mata.data.holiday.UrlConnectionHolidayHttpClient
 import com.mochisofts.mata.core.notification.AlarmGateway
 import com.mochisofts.mata.core.backup.BackupGateway
@@ -104,6 +106,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindHolidayRepository(repository: RoomHolidayRepository): HolidayRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHolidayUsagePolicy(policy: AppHolidayUsagePolicy): HolidayUsagePolicy
 
     @Binds
     @Singleton

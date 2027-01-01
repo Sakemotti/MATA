@@ -375,6 +375,7 @@ class WidgetRefreshReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_CONFIGURATION_CHANGED,
+            Intent.ACTION_LOCALE_CHANGED,
             -> updater.ensureScheduledIfWidgetsExist()
         }
     }

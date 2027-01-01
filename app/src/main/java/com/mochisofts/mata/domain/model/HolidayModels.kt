@@ -30,21 +30,28 @@ data class HolidaySnapshot(
     val generation: Long = 0,
     val changedYears: Set<Int> = emptySet(),
     val supportedYears: Set<Int> = emptySet(),
+    val holidaysEnabled: Boolean = true,
 ) {
     val dates: Set<LocalDate>
-        get() = namesByDate.keys
+        get() = if (holidaysEnabled) namesByDate.keys else emptySet()
 
-    fun holidayName(date: LocalDate): String? = namesByDate[date]
+    fun holidayName(date: LocalDate): String? = if (holidaysEnabled) namesByDate[date] else null
 
-    fun isDefinitive(year: Int): Boolean = yearStates[year]?.hasAvailableData == true
+    fun isDefinitive(year: Int): Boolean = !holidaysEnabled || yearStates[year]?.hasAvailableData == true
 
     fun isProvisional(year: Int): Boolean = !isDefinitive(year)
 
-    fun isStale(year: Int): Boolean = yearStates[year]?.status == HolidayYearStatus.AVAILABLE_STALE ||
-        yearStates[year]?.status == HolidayYearStatus.FAILED_WITH_CACHE
+    fun isStale(year: Int): Boolean = holidaysEnabled && (
+        yearStates[year]?.status == HolidayYearStatus.AVAILABLE_STALE ||
+            yearStates[year]?.status == HolidayYearStatus.FAILED_WITH_CACHE
+        )
 
-    fun statusFor(year: Int): HolidayYearStatus = yearStates[year]?.status
-        ?: if (year in supportedYears) HolidayYearStatus.UNAVAILABLE else HolidayYearStatus.OUT_OF_RANGE
+    fun statusFor(year: Int): HolidayYearStatus = if (!holidaysEnabled) {
+        HolidayYearStatus.AVAILABLE_CURRENT
+    } else {
+        yearStates[year]?.status
+            ?: if (year in supportedYears) HolidayYearStatus.UNAVAILABLE else HolidayYearStatus.OUT_OF_RANGE
+    }
 }
 
 data class HolidayRefreshResult(
