@@ -369,7 +369,8 @@ class NotificationPresenter @Inject constructor(
     }
 
     private fun cancelActiveNotifications(predicate: (String?) -> Boolean) {
-        activeNotifications()
+        val active = activeNotifications() ?: return
+        active
             .filter { predicate(it.tag) }
             .forEach { manager.cancel(it.tag, it.id) }
         updateGroupSummary()
@@ -378,13 +379,17 @@ class NotificationPresenter @Inject constructor(
     @SuppressLint("MissingPermission")
     private fun updateGroupSummary() {
         if (!canPost()) return
-        val count = activeNotifications().count {
+        val active = activeNotifications() ?: return
+        val count = active.count {
             isMataIndividualNotificationTag(it.tag)
         }
-        if (count <= 1) {
+        if (count == 0) {
             manager.cancel(SUMMARY_TAG, SUMMARY_ID)
             return
         }
+        // Android cancels a group's children when its summary is canceled.
+        // Keep an existing summary for the last child, but do not create one for a lone reminder.
+        if (count == 1 && active.none { it.tag == SUMMARY_TAG && it.id == SUMMARY_ID }) return
         manager.notify(
             SUMMARY_TAG,
             SUMMARY_ID,
@@ -392,6 +397,7 @@ class NotificationPresenter @Inject constructor(
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_group_title))
                 .setContentText(context.resources.getQuantityString(R.plurals.notification_group_count, count, count))
+                .setOnlyAlertOnce(true)
                 .setGroup(GROUP_KEY)
                 .setGroupSummary(true)
                 .build(),
@@ -400,7 +406,7 @@ class NotificationPresenter @Inject constructor(
 
     private fun activeNotifications() = runCatching {
         context.getSystemService(NotificationManager::class.java).activeNotifications.toList()
-    }.getOrDefault(emptyList())
+    }.getOrNull()
 
     private fun deadlineText(deadline: ZonedDateTime, now: ZonedDateTime, boundary: Boolean): String {
         if (boundary) return context.getString(R.string.notification_day_boundary)
